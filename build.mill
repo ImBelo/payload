@@ -1,0 +1,46 @@
+// build.sc
+import mill._
+import mill.scalalib._
+import mill.scalalib.publish._
+
+object project extends ScalaModule with PublishModule {
+
+  def scalaVersion = "3.5.2"
+  def artifactName = "rustapi"
+
+  // ── runtime + compile dependencies ─────────────────────────────────
+  def mvnDeps = super.mvnDeps() ++ Seq(
+    mvn"org.scala-lang::toolkit::0.9.2",
+    mvn"com.lihaoyi::fansi::0.5.1",
+    mvn"com.lihaoyi::pprint::0.9.6",
+    // explicit pins for the ones rustapi depends on (so the published
+    // POM declares them; `toolkit` bundles them transitively, but a
+    // consumer that doesn't use `toolkit` still needs them)
+    mvn"com.lihaoyi::os-lib::0.9.3",
+    mvn"com.lihaoyi::ujson::3.1.4"
+  )
+
+  // ── publishing ─────────────────────────────────────────────────────
+  def publishVersion = "0.1.0"
+
+  def pomSettings = PomSettings(
+    description = "Rust project API",
+    organization = "org.example",
+    url = "https://example.org/rustapi",
+    licenses = Seq(License.MIT),
+    versionControl = VersionControl.github("example", "rustapi"),
+    developers = Seq(Developer("me", "Me", "https://example.org"))
+  )
+
+  // ── tests ──────────────────────────────────────────────────────────
+  object test extends ScalaTests {
+    def mvnDeps = super.mvnDeps() ++ Seq(
+      mvn"org.scala-lang::toolkit-test::0.9.2",
+      mvn"com.lihaoyi::utest::0.9.5",
+      mvn"org.scala-lang::toolkit::0.9.2",
+      mvn"com.lihaoyi::fansi::0.5.1",
+      mvn"com.lihaoyi::pprint::0.9.6"
+    )
+    def testFramework = "munit.Framework"
+  }
+}

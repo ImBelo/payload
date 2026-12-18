@@ -1,0 +1,5 @@
+rust/
+out/
+.bsp/
+.metals/
+.scala-build/
