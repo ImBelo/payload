@@ -5,6 +5,15 @@ import mill.scalalib.publish._
 
 object project extends ScalaModule with PublishModule {
 
+  override def sources = Task.Sources(
+    moduleDir / "src",
+    moduleDir / os.up / "jextract-out"
+  )
+
+  override def forkArgs = super.forkArgs() ++ Seq(
+    s"-Djava.library.path=${moduleDir / os.up / "rust" / "target" / "release"}"
+  )
+
   def scalaVersion = "3.5.2"
   def artifactName = "rustapi"
 

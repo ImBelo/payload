@@ -11,7 +11,7 @@ final class RustProjectApi private (
     val ctx: Context,
 ):
   
-  private val proc = Proc(ctx)
+  val proc = Proc(ctx)
 
   /** Domain sub-APIs. Public so callers can bypass the facade delegates
     * (e.g. `api.deps.addDependency(...)`) without keeping the ~120 one-liners
@@ -25,6 +25,12 @@ final class RustProjectApi private (
   private val tc_      = Toolchain(proc, project.root)
   private val rustc_   = Rustc(proc, project.root)
   private val cargo_   = Cargo(proc, meta, project.root)
+
+  val ffi: SaferFfi = SaferFfi(
+    proc, meta, manifestOps, deps, build_, cargo_, rustc_, project.root, project.name
+  )
+
+  val jextract: Jextract = Jextract(proc, project.root)
 
   // ── accessors ──────────────────────────────────────────────────────
   def cwd: os.Path                       = ctx.cwd
